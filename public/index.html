@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Lusaka Bus Tracker</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+display:flex;
+height:100vh;
+}
+
+/* Sidebar */
+
+#sidebar{
+width:220px;
+background:#1b1b1b;
+color:white;
+padding:20px;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+#sidebar button{
+padding:12px;
+border:none;
+background:#2d8cff;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+#sidebar button:hover{
+background:#1c6ed5;
+}
+
+/* Main layout */
+
+#main{
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+/* Google style search */
+
+#searchBar{
+padding:15px;
+background:#f4f4f4;
+display:flex;
+justify-content:center;
+}
+
+.searchBox{
+display:flex;
+align-items:center;
+background:white;
+border-radius:30px;
+padding:8px 12px;
+width:70%;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.searchBox input{
+flex:1;
+border:none;
+outline:none;
+padding:10px;
+font-size:16px;
+}
+
+.searchBox button{
+border:none;
+background:none;
+font-size:18px;
+cursor:pointer;
+margin-left:5px;
+}
+
+.icon{
+font-size:18px;
+margin-right:5px;
+}
+
+/* Map */
+
+#map{
+flex:1;
+}
+
+/* Panel */
+
+#panel{
+height:160px;
+background:white;
+border-top:1px solid #ddd;
+padding:10px;
+overflow:auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="sidebar">
+
+<h2>🚍 Bus Tracker</h2>
+
+<button onclick="showPassenger()">Passenger</button>
+<button onclick="showDriver()">Driver</button>
+<button onclick="showRoutes()">Routes</button>
+<button onclick="showStops()">Stops</button>
+<button onclick="showProfile()">Profile</button>
+
+</div>
+
+<div id="main">
+
+<div id="searchBar">
+
+<div class="searchBox">
+
+<span class="icon">🔍</span>
+
+<input id="searchInput" placeholder="Search stops or routes">
+
+<button onclick="clearSearch()">❌</button>
+
+<button onclick="centerLocation()">📍</button>
+
+</div>
+
+</div>
+
+<div id="map"></div>
+
+<div id="panel">
+<h3>Welcome</h3>
+<p>Select a tool on the left</p>
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+/* Create map */
+
+const map = L.map("map").setView([-15.3875,28.3228],13);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+/* Passenger location */
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition(function(position){
+
+let lat = position.coords.latitude;
+let lng = position.coords.longitude;
+
+L.marker([lat,lng]).addTo(map).bindPopup("📍 You are here");
+
+map.setView([lat,lng],14);
+
+});
+
+}
+
+/* Bus icon */
+
+const busIcon = L.icon({
+iconUrl:"https://cdn-icons-png.flaticon.com/512/61/61231.png",
+iconSize:[35,35]
+});
+
+/* Stops */
+
+const stops = {
+
+UNZA:[-15.401,28.330],
+Arcades:[-15.395,28.327],
+Levy:[-15.387,28.323],
+Town:[-15.416,28.287]
+
+};
+
+for(let stop in stops){
+
+let marker = L.marker(stops[stop]).addTo(map);
+
+marker.bindPopup(
+"<b>"+stop+"</b><br>"+
+"Next Bus: "+(Math.floor(Math.random()*5)+2)+" min<br>"+
+"Following Bus: "+(Math.floor(Math.random()*10)+7)+" min"
+);
+
+}
+
+/* Route line */
+
+L.polyline([
+
+[-15.401,28.330],
+[-15.395,28.327],
+[-15.387,28.323],
+[-15.416,28.287]
+
+],{
+color:"blue",
+weight:5
+}).addTo(map);
+
+/* Search */
+
+document.getElementById("searchInput").addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+
+let stop=this.value;
+
+if(stops[stop]){
+
+map.setView(stops[stop],15);
+
+}
+
+}
+
+});
+
+/* Clear search */
+
+function clearSearch(){
+document.getElementById("searchInput").value="";
+}
+
+/* Center map on user */
+
+function centerLocation(){
+
+if(navigator.geolocation){
+
+navigator.geolocation.getCurrentPosition(function(position){
+
+let lat = position.coords.latitude;
+let lng = position.coords.longitude;
+
+map.setView([lat,lng],15);
+
+});
+
+}
+
+}
+
+/* Bus tracking */
+
+let busMarkers={};
+
+function loadBuses(){
+
+fetch("/buses")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+for(let id in data){
+
+let bus=data[id];
+
+if(busMarkers[id]){
+
+busMarkers[id].setLatLng([bus.lat,bus.lng]);
+
+}else{
+
+busMarkers[id]=L.marker([bus.lat,bus.lng],{icon:busIcon})
+.addTo(map)
+.bindPopup(
+"<b>Bus "+id+"</b><br>"+
+"Route: UNZA → Town<br>"+
+"Status: In Service"
+);
+
+}
+
+}
+
+});
+
+}
+
+setInterval(loadBuses,2000);
+
+/* Passenger dashboard */
+
+function showPassenger(){
+
+document.getElementById("panel").innerHTML=`
+
+<h3>Passenger Dashboard</h3>
+
+<button onclick="findClosestBus()">Find Closest Bus</button>
+
+<button onclick="showNearbyStops()">Nearby Stops</button>
+
+<button onclick="planTrip()">Plan Trip</button>
+
+<div id="passengerInfo"></div>
+
+`;
+
+}
+
+function findClosestBus(){
+document.getElementById("passengerInfo").innerHTML="Searching for closest bus...";
+}
+
+function showNearbyStops(){
+document.getElementById("passengerInfo").innerHTML="Nearby stops: UNZA, Arcades, Levy";
+}
+
+function planTrip(){
+document.getElementById("passengerInfo").innerHTML="Trip planner coming soon.";
+}
+
+/* Other panels */
+
+function showDriver(){
+
+document.getElementById("panel").innerHTML=
+
+'<a href="/driver.html" target="_blank">'+
+'<button style="padding:12px;background:#28a745;color:white;border:none;border-radius:6px;width:100%">'+
+'Start Driver Tracking'+
+'</button></a>';
+
+}
+
+function showRoutes(){
+document.getElementById("panel").innerHTML="<h3>Route</h3>UNZA → Arcades → Levy → Town";
+}
+
+function showStops(){
+document.getElementById("panel").innerHTML="<h3>Stops</h3>UNZA, Arcades, Levy, Town";
+}
+
+function showProfile(){
+document.getElementById("panel").innerHTML="<h3>User profile coming soon</h3>";
+}
+
+</script>
+
+</body>
+
+</html>
