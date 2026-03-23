@@ -53,11 +53,34 @@ body{margin:0;font-family:Arial;display:flex;flex-direction:column;min-height:10
 #footer .footer-location { color: #5f6368; }
 #footer .footer-company { color: #5f6368; font-weight: 500; }
 
-@media (max-width: 768px) {
-  #footer .footer-links { justify-content: center; gap: 15px; }
-  #footer .footer-bottom { flex-direction: column; text-align: center; }
-  #rightSidebar { width: 250px; }
+@media (max-width: 992px) {
+  #container { flex-direction: column; }
+  #sidebar { width: 100%; padding: 12px; min-height: auto; }
+  #sidebar button { padding: 10px; font-size: 14px; }
+  #main { margin-top: 10px; }
+  #searchBar { padding: 10px; }
+  .searchBox { width: 100%; }
+  #panel { height: auto; min-height: 180px; }
+  #map { min-height: 320px; }
+  #avatarSection { margin-top: 12px; }
 }
+
+@media (max-width: 768px) {
+  body { font-size: 14px; }
+  #sidebar { padding: 10px; }
+  #sidebar h2 { font-size: 18px; }
+  #sidebar button { font-size: 13px; padding: 10px; }
+  #searchBar { padding: 10px; }
+  .searchBox input { font-size: 14px; padding: 8px; }
+  #map { min-height: 260px; }
+  #panel { height: auto; padding: 8px; }
+  #avatarSection { padding: 8px; }
+  .avatar-list { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .footer-content { padding: 0 12px; }
+  #footer .footer-links { justify-content: center; gap: 10px; }
+  #footer .footer-bottom { flex-direction: column; text-align: center; gap: 4px; }
+}
+
 #footer h3 { margin: 0 0 20px 0; font-size: 18px; color: #3bf7c3; }
 .contact-info { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .contact-item { padding: 10px; background: rgba(45, 140, 255, 0.1); border-radius: 6px; border-left: 3px solid #2d8cff; text-align: left; }
